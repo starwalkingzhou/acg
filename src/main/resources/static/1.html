@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>程序员鱼皮 - 工作记录小工具</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(145deg, #f3f4f6 0%, #e5e7eb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-area img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #3b82f6;
+        }
+        .logo-area h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .date-badge {
+            background: #1e293b;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        /* 录入区域 */
+        .record-form {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-bottom: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .form-row input, .form-row select, .form-row textarea {
+            flex: 1 1 180px;
+            padding: 14px 18px;
+            border: 1px solid #d1d5db;
+            border-radius: 16px;
+            font-size: 1rem;
+            background: #f9fafb;
+            transition: 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+        .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+            background: white;
+        }
+        .form-row textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+        .btn {
+            padding: 14px 28px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+            box-shadow: 0 8px 16px rgba(59,130,246,0.25);
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        .btn-secondary {
+            background: #64748b;
+        }
+        .btn-secondary:hover {
+            background: #475569;
+        }
+        .btn-danger {
+            background: #ef4444;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        /* 统计栏 */
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            margin-bottom: 16px;
+        }
+        .stats-bar .stat-item {
+            background: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stat-item span {
+            font-weight: 700;
+            color: #3b82f6;
+        }
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .filter-group select, .filter-group input {
+            padding: 8px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 40px;
+            background: white;
+            font-size: 0.95rem;
+        }
+        /* 列表 */
+        .record-list {
+            background: white;
+            border-radius: 20px;
+            padding: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            min-height: 220px;
+        }
+        .record-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: 0.1s;
+        }
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        .record-item:hover {
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+        .record-info {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+        .record-info .task {
+            font-weight: 600;
+            color: #0f172a;
+            min-width: 120px;
+        }
+        .record-info .detail {
+            color: #475569;
+            font-size: 0.95rem;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .record-info .tag {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .record-time {
+            color: #64748b;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .record-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: 0.15s;
+            color: #94a3b8;
+        }
+        .record-actions button:hover {
+            background: #f1f5f9;
+            color: #ef4444;
+        }
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: #94a3b8;
+        }
+        /* 响应式 */
+        @media (max-width: 640px) {
+            .container { padding: 16px; }
+            .logo-area h1 { font-size: 1.4rem; }
+            .record-form { padding: 16px; }
+            .form-row { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+            .stats-bar { flex-direction: column; align-items: stretch; }
+            .record-info { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .record-item { flex-direction: column; align-items: flex-start; }
+            .record-time { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="logo-area">
+            <img src="https://picsum.photos/seed/yupi/100/100" alt="程序员鱼皮">
+            <h1>🐟 鱼皮工作记录</h1>
+        </div>
+        <div class="date-badge" id="currentDate"></div>
+    </header>
+
+    <!-- 录入表单 -->
+    <div class="record-form">
+        <div class="form-row">
+            <input type="text" id="taskInput" placeholder="任务名称 (如: 开发xx模块)" required>
+            <select id="tagSelect">
+                <option value="开发">💻 开发</option>
+                <option value="设计">🎨 设计</option>
+                <option value="会议">📅 会议</option>
+                <option value="学习">📚 学习</option>
+                <option value="其他">📌 其他</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <textarea id="detailInput" placeholder="详细内容 (可选)"></textarea>
+            <button class="btn" id="addBtn">➕ 添加记录</button>
+        </div>
+    </div>
+
+    <!-- 统计与过滤 -->
+    <div class="stats-bar">
+        <div class="stat-item">📋 总计: <span id="totalCount">0</span> 条</div>
+        <div class="filter-group">
+            <select id="filterTag">
+                <option value="全部">全部标签</option>
+                <option value="开发">开发</option>
+                <option value="设计">设计</option>
+                <option value="会议">会议</option>
+                <option value="学习">学习</option>
+                <option value="其他">其他</option>
+            </select>
+            <input type="text" id="searchInput" placeholder="🔍 搜索任务...">
+        </div>
+    </div>
+
+    <!-- 记录列表 -->
+    <div class="record-list" id="recordList">
+        <div class="empty-state">✨ 还没有工作记录，添加一条吧！</div>
+    </div>
+    <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-secondary" id="clearAllBtn">🗑️ 清空全部</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 显示当前日期 ----------
+        function updateDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            const weekday = weekdays[now.getDay()];
+            document.getElementById('currentDate').textContent = `📅 ${year}.${month}.${day} 星期${weekday}`;
+        }
+        updateDate();
+
+        // ---------- 数据 ----------
+        let records = [];
+
+        // DOM 元素
+        const taskInput = document.getElementById('taskInput');
+        const detailInput = document.getElementById('detailInput');
+        const tagSelect = document.getElementById('tagSelect');
+        const addBtn = document.getElementById('addBtn');
+        const recordList = document.getElementById('recordList');
+        const totalCount = document.getElementById('totalCount');
+        const filterTag = document.getElementById('filterTag');
+        const searchInput = document.getElementById('searchInput');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+
+        // ---------- 辅助函数 ----------
+        // 生成时间戳字符串
+        function getTimestamp() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        // 获取当前筛选状态下的记录
+        function getFilteredRecords() {
+            const tagFilter = filterTag.value;
+            const keyword = searchInput.value.trim().toLowerCase();
+            return records.filter(record => {
+                // 标签筛选
+                if (tagFilter !== '全部' && record.tag !== tagFilter) return false;
+                // 关键词搜索 (匹配任务名或详情)
+                if (keyword) {
+                    const taskMatch = record.task.toLowerCase().includes(keyword);
+                    const detailMatch = record.detail.toLowerCase().includes(keyword);
+                    if (!taskMatch && !detailMatch) return false;
+                }
+                return true;
+            });
+        }
+
+        // 渲染列表
+        function render() {
+            const filtered = getFilteredRecords();
+            // 更新总数
+            totalCount.textContent = records.length;
+
+            if (filtered.length === 0) {
+                recordList.innerHTML = `<div class="empty-state">📭 没有匹配的记录</div>`;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach((record, index) => {
+                // 找到在原数组中的真实索引 (用于删除)
+                const realIndex = records.indexOf(record);
+                html += `
+                        <div class="record-item" data-index="${realIndex}">
+                            <div class="record-info">
+                                <span class="task">${escapeHtml(record.task)}</span>
+                                <span class="tag">${escapeHtml(record.tag)}</span>
+                                <span class="detail">${escapeHtml(record.detail || '无详细内容')}</span>
+                            </div>
+                            <div class="record-time">
+                                <span>🕒 ${escapeHtml(record.time)}</span>
+                                <div class="record-actions">
+                                    <button class="delete-btn" data-index="${realIndex}" title="删除">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            });
+            recordList.innerHTML = html;
+
+            // 绑定删除事件
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = parseInt(this.dataset.index);
+                    deleteRecord(index);
+                });
+            });
+        }
+
+        // 简单的转义防止XSS
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 添加记录
+        function addRecord() {
+            const task = taskInput.value.trim();
+            if (!task) {
+                alert('请输入任务名称！');
+                taskInput.focus();
+                return;
+            }
+            const detail = detailInput.value.trim();
+            const tag = tagSelect.value;
+            const time = getTimestamp();
+            records.push({
+                task: task,
+                detail: detail,
+                tag: tag,
+                time: time
+            });
+            // 清空输入
+            taskInput.value = '';
+            detailInput.value = '';
+            tagSelect.value = '开发';
+            render();
+        }
+
+        // 删除单条记录
+        function deleteRecord(index) {
+            if (index >= 0 && index < records.length) {
+                if (confirm('确定要删除这条记录吗？')) {
+                    records.splice(index, 1);
+                    render();
+                }
+            }
+        }
+
+        // 清空全部
+        function clearAll() {
+            if (records.length === 0) return;
+            if (confirm('确定要清空所有工作记录吗？此操作不可撤销。')) {
+                records = [];
+                render();
+            }
+        }
+
+        // 监听事件
+        addBtn.addEventListener('click', addRecord);
+        // 支持回车添加
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addRecord();
+            }
+        });
+        detailInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                addRecord();
+            }
+        });
+
+        filterTag.addEventListener('change', render);
+        searchInput.addEventListener('input', render);
+        clearAllBtn.addEventListener('click', clearAll);
+
+        // 添加一些初始示例数据
+        records.push(
+            { task: '搭建项目脚手架', detail: '初始化前后端项目，配置 ESLint', tag: '开发', time: '09:15' },
+            { task: '需求评审会议', detail: '参与产品需求评审，确认迭代范围', tag: '会议', time: '11:00' },
+            { task: '学习 React 18 新特性', detail: '梳理并发模式与 Suspense', tag: '学习', time: '14:30' }
+        );
+        render();
+    })();
+</script>
+</body>
+</html>

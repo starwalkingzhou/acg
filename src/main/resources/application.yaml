@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: acg
+  profiles:
+    active: local
+  # mysql
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/acg
+    username: root
+    password: ${DB_PASSWORD:请配置数据库密码}
+server:
+  port: 8123
+  servlet:
+    context-path: /api
+# springdoc-openapi
+springdoc:
+  group-configs:
+    - group: 'default'
+      packages-to-scan: com.starwalking.acg.controller
+# knife4j
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
